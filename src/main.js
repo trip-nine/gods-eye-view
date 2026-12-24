@@ -2,7 +2,13 @@ import { createStandaloneApplication } from './standalone/application.js';
 import { startPageLocale } from './i18n/page.js';
 import { describeError } from './app/errors.js';
 import { t } from './i18n/index.js';
+import { HOSTED, OPENING_VIEW } from './hostedLayers.js';
 import { PHOTON_SETTING as photonSetting } from './search/photonSetting.js';
+
+// The church map is this site's front page; a shared view opens as shared.
+if (!location.hash) history.replaceState(null, '', OPENING_VIEW);
+
+document.documentElement.classList.toggle('hosted', HOSTED);
 
 // The page's language loads before any view renders: its catalog, then the
 // application that renders in it.

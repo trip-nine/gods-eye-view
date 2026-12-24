@@ -636,6 +636,12 @@ export const DATA_CREDITS = [
       '<a href="https://worldnewsapi.com/" target="_blank" rel="noopener">World News API</a>',
   },
   {
+    key: 'churches',
+    html:
+      'Churches: <a href="https://zume.training/" target="_blank" rel="noopener">Zúme</a> · <a href="https://finishingthetask.com/" target="_blank" rel="noopener">Finishing the Task</a> · ' +
+      'Areas and population: <a href="https://github.com/DiscipleTools/location-grid-project" target="_blank" rel="noopener">Location Grid</a>',
+  },
+  {
     key: 'shipwrecks',
     html:
       'Shipwrecks (Europe): <a href="https://emodnet.ec.europa.eu/en/human-activities" target="_blank" rel="noopener">EMODnet Human Activities</a> ' +

@@ -285,6 +285,12 @@ export function createBrowserViteConfig({
       // Vite 8's default drops Safari 14 and 15 and Firefox before 114.
       target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
       chunkSizeWarningLimit: 1500,
+      // The map, and the page admins add churches with.
+      rolldownOptions: {
+        input: ['index.html', 'church-admin/index.html'].map((page) =>
+          fileURLToPath(new URL(`../${page}`, import.meta.url)),
+        ),
+      },
       // The places pack's tiles stay files, read only when a lookup touches
       // them; inlined, the small ones would all load with the first lookup.
       assetsInlineLimit: (file) =>

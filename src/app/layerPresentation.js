@@ -1,6 +1,7 @@
 import { LayerPanel } from '../ui/layers.js';
 import { governorRequestRender } from '../renderGovernor.js';
 import { markDetectionSourcesChanged } from '../data/detection.js';
+import { offersLayer } from '../hostedLayers.js';
 
 /** Own the layer panel and application reactions to lifecycle activity. */
 export class LayerPresentation {
@@ -42,7 +43,8 @@ export class LayerPresentation {
     if (!this._panel)
       this._panel = new LayerPanel({
         weatherClock: this.weatherClock,
-        getLayers: () => this.manager.getAll(),
+        getLayers: () =>
+          this.manager.getAll().filter(({ id }) => offersLayer(id)),
         getLayer: (id) => this.manager.getLayerRow(id),
         isEnabled: (id) => this.manager.isEnabled(id),
         setEnabled: (id, enabled, options) =>
