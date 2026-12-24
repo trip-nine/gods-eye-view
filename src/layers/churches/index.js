@@ -11,7 +11,7 @@ const CHURCHES_LAYER_ID = 'churches';
 const REFRESH_MS = 60_000;
 
 /**
- * Churches: every area coloured by its progress toward one church for every
+ * Churches: every area colored by its progress toward one church for every
  * 1,000 people. A click opens the area's progress, up to the world.
  */
 export function createChurchesLayer({
@@ -143,7 +143,7 @@ export function createChurchesLayer({
         })),
         info: t('Goal: one church for every 1,000 people'),
         infoTitle: t(
-          'Areas are coloured by churches reported against that goal. Click an area for its progress.',
+          'Areas are colored by churches reported against that goal. Click an area for its progress.',
         ),
       };
     },

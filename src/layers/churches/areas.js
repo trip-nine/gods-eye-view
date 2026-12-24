@@ -5,7 +5,7 @@
 import { msg } from '../../i18n/index.js';
 import { areaContains, decodeShapes } from './shapes.js';
 
-/** Colour bands, by share of the goal: one church for every 1,000 people. */
+/** Color bands, by share of the goal: one church for every 1,000 people. */
 export const PROGRESS_BANDS = Object.freeze([
   { id: 'none', label: msg('None reported'), below: 0, color: '#ffffff' },
   { id: 'lt10', label: msg('Under 10%'), below: 0.1, color: '#be2828' },

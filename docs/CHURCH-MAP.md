@@ -1,6 +1,6 @@
 # Church map
 
-Every area of the world, coloured by churches reported against the goal of one
+Every area of the world, colored by churches reported against the goal of one
 church for every 1,000 people. Click an area for its progress, up to the world.
 
 | Piece                              | Where                                                  |
