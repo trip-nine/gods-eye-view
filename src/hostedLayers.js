@@ -19,4 +19,4 @@ export const offersLayer = (id) => !HOSTED || HOSTED_LAYERS.has(id);
 
 /** Where the map opens without a shared view: the Americas, churches on. */
 export const OPENING_VIEW =
-  '#v=2&lat=16&lon=-94&alt=9000000&heading=360&pitch=-90&roll=0&l=03';
+  '#v=2&lat=16&lon=-94&alt=9000000&heading=360&pitch=-90&roll=0&l=ch';
