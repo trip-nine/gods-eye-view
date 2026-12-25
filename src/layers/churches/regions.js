@@ -304,12 +304,7 @@ export function createRegions(areas) {
     const [south, north] = weigh((c) => c[1]);
     const lon = wrap((west + east) / 2 + seam);
     const lat = (south + north) / 2;
-    const half = distanceKm(
-      wrap(west + seam),
-      lat,
-      lon,
-      lat,
-    );
+    const half = distanceKm(wrap(west + seam), lat, lon, lat);
     return {
       lon,
       lat,
@@ -345,7 +340,9 @@ export function createRegions(areas) {
 
     /** Countries, then states, then areas whose name holds every word. */
     search(query, limit = 8) {
-      const words = fold(String(query)).split(/[\s,]+/).filter(Boolean);
+      const words = fold(String(query))
+        .split(/[\s,]+/)
+        .filter(Boolean);
       if (!words.length) return [];
       const found = [];
       /** An exact own name first, then the bigger kind of place. */
@@ -358,8 +355,7 @@ export function createRegions(areas) {
       };
       for (const [id, name] of countries) add(`c${id}`, name, name, 0, 0);
       for (const [id, name, k] of states)
-        if (name)
-          add(`s${id}`, name, `${name}, ${countries[k][1]}`, 0, 1);
+        if (name) add(`s${id}`, name, `${name}, ${countries[k][1]}`, 0, 1);
       for (let i = 0; i < count; i++)
         add(`a${ids[i]}`, table.names[i], areas.nameAt(i), population[i], 2);
       return found
@@ -379,10 +375,7 @@ export function createRegions(areas) {
         if (churches[i] >= 100 && churches[i] >= needed[i] * 20)
           rows.push({ ...areaRow(i), name: areas.nameAt(i) });
       return rows
-        .sort(
-          (a, b) =>
-            b.churches - b.needed - (a.churches - a.needed),
-        )
+        .sort((a, b) => b.churches - b.needed - (a.churches - a.needed))
         .slice(0, limit);
     },
   };

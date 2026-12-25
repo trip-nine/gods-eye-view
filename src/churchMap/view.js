@@ -112,8 +112,7 @@ export function createMapView(viewer) {
       if (!now) return;
       animator.animate(now, {
         heading: now.heading,
-        pitch:
-          now.pitch > toRadians(-60) ? STRAIGHT_DOWN_PITCH : OBLIQUE_PITCH,
+        pitch: now.pitch > toRadians(-60) ? STRAIGHT_DOWN_PITCH : OBLIQUE_PITCH,
       });
     },
     northUp() {
@@ -121,6 +120,7 @@ export function createMapView(viewer) {
       if (now) animator.animate(now, { heading: 0, pitch: now.pitch });
     },
     heading: () => toDegrees(findCamera(viewer)?.pose()?.heading ?? 0),
+    height: () => findCamera(viewer)?.pose()?.height ?? 1e7,
     onMove: (listener) => findCamera(viewer)?.on('changed', listener),
 
     /**

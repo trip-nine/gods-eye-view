@@ -40,13 +40,22 @@ export function createAdmin(host, answer) {
   document.body.append(left, right);
 
   const say = (error) =>
-    toast(typeof error === 'string' ? error : error?.message || 'That did not work.');
+    toast(
+      typeof error === 'string'
+        ? error
+        : error?.message || 'That did not work.',
+    );
 
   function head(title, text) {
     return h(
       'header',
       { class: 'cm-head' },
-      h('div', {}, h('h1', {}, title), text && h('p', { class: 'cm-muted' }, text)),
+      h(
+        'div',
+        {},
+        h('h1', {}, title),
+        text && h('p', { class: 'cm-muted' }, text),
+      ),
       closeButton('Leave admin', host.leave),
     );
   }
@@ -60,7 +69,10 @@ export function createAdmin(host, answer) {
     });
     const status = h('p', { class: 'cm-note', role: 'status' });
     left.replaceChildren(
-      head('Admin sign-in', 'We’ll email you a link. Only approved admins can add churches.'),
+      head(
+        'Admin sign-in',
+        'We’ll email you a link. Only approved admins can add churches.',
+      ),
       h(
         'form',
         {
@@ -124,7 +136,8 @@ export function createAdmin(host, answer) {
       }
       const { index } = chosen;
       const now = areas.churches[index];
-      const next = now + (Number.isInteger(Number(count.value)) ? Number(count.value) : 0);
+      const next =
+        now + (Number.isInteger(Number(count.value)) ? Number(count.value) : 0);
       where.replaceChildren(
         h('div', { class: 'cm-strong' }, areas.nameAt(index)),
         h(
@@ -246,7 +259,11 @@ export function createAdmin(host, answer) {
                   h(
                     'div',
                     { class: 'cm-muted' },
-                    [row.name, row.note, new Date(row.created_at).toLocaleDateString()]
+                    [
+                      row.name,
+                      row.note,
+                      new Date(row.created_at).toLocaleDateString(),
+                    ]
                       .filter(Boolean)
                       .join(' · '),
                   ),
@@ -277,7 +294,11 @@ export function createAdmin(host, answer) {
             h(
               'div',
               {},
-              h('div', { class: 'cm-strong' }, areas.nameAt(areas.indexOf(row.area_id))),
+              h(
+                'div',
+                { class: 'cm-strong' },
+                areas.nameAt(areas.indexOf(row.area_id)),
+              ),
               h(
                 'div',
                 { class: 'cm-muted' },

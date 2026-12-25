@@ -18,14 +18,7 @@ import { circleRing } from '../layers/churches/regions.js';
 import { canvasOf } from '../render/rendererOf.js';
 import { HOSTED } from '../hostedLayers.js';
 import { createAdmin } from './admin.js';
-import {
-  button,
-  closeButton,
-  h,
-  icon,
-  plural,
-  toast,
-} from './dom.js';
+import { button, closeButton, h, icon, plural, toast } from './dom.js';
 import { livePanel } from './live.js';
 import {
   areaPanel,
@@ -128,7 +121,9 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
     if (text.length < 2 || !regions) return closeResults();
     found = regions.search(text, 8).map((row) => ({
       label: row.name,
-      kind: { country: 'Country', state: 'State or region', area: 'Area' }[row.kind],
+      kind: { country: 'Country', state: 'State or region', area: 'Area' }[
+        row.kind
+      ],
       run: () => pick(row.key),
     }));
     found.push({
@@ -212,7 +207,12 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
 
   const menuButton = (name, label, glyph, run) =>
     button(
-      { class: 'cm-btn cm-menu', 'data-menu': name, 'aria-pressed': 'false', onclick: run },
+      {
+        class: 'cm-btn cm-menu',
+        'data-menu': name,
+        'aria-pressed': 'false',
+        onclick: run,
+      },
       icon(glyph, 18),
       h('span', {}, label),
     );
@@ -232,7 +232,9 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
     h(
       'nav',
       { class: 'cm-tools', 'aria-label': 'Map tools' },
-      menuButton('tour', 'Tour', 'play', () => (tour ? tour.stop() : runTour())),
+      menuButton('tour', 'Tour', 'play', () =>
+        tour ? tour.stop() : runTour(),
+      ),
       menuButton('draw', 'Draw an area', 'draw', () =>
         drawing ? stopDrawing() : startDrawing(),
       ),
@@ -312,7 +314,9 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
     };
   }
 
+  let chosenStrength = 0;
   function readStrength() {
+    if (chosenStrength) return chosenStrength;
     try {
       const value = Number(localStorage.getItem(STRENGTH_KEY));
       return value >= 10 && value <= 100 ? value : 60;
@@ -328,41 +332,41 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
           .getStacks()
           .filter((stack) => !HOSTED || stack.available !== false)
           .map((stack) => {
-          const on = mapStackController.getActiveId() === stack.id;
-          const off = stack.available === false;
-          return button(
-            {
-              class: 'cm-live__row',
-              role: 'radio',
-              'aria-checked': String(on),
-              disabled: off,
-              onclick: async (event) => {
-                event.currentTarget.setAttribute('aria-busy', 'true');
-                try {
-                  await mapStackController.setStack(stack.id);
-                } catch (error) {
-                  console.warn('[Church map] base map:', error);
-                  toast('That map did not load. The one before is still on.');
-                }
-                draw();
+            const on = mapStackController.getActiveId() === stack.id;
+            const off = stack.available === false;
+            return button(
+              {
+                class: 'cm-live__row',
+                role: 'radio',
+                'aria-checked': String(on),
+                disabled: off,
+                onclick: async (event) => {
+                  event.currentTarget.setAttribute('aria-busy', 'true');
+                  try {
+                    await mapStackController.setStack(stack.id);
+                  } catch (error) {
+                    console.warn('[Church map] base map:', error);
+                    toast('That map did not load. The one before is still on.');
+                  }
+                  draw();
+                },
               },
-            },
-            h(
-              'span',
-              { class: 'cm-live__text' },
-              h('span', { class: 'cm-strong' }, stackName(stack)),
-              off &&
-                h(
-                  'span',
-                  { class: 'cm-muted' },
-                  stack.id === 'photoreal'
-                    ? 'Needs a Google Maps key'
-                    : 'Needs a Cesium ion key',
-                ),
-            ),
-            h('span', { class: 'cm-radio', 'aria-hidden': 'true' }),
-          );
-        }),
+              h(
+                'span',
+                { class: 'cm-live__text' },
+                h('span', { class: 'cm-strong' }, stackName(stack)),
+                off &&
+                  h(
+                    'span',
+                    { class: 'cm-muted' },
+                    stack.id === 'photoreal'
+                      ? 'Needs a Google Maps key'
+                      : 'Needs a Cesium ion key',
+                  ),
+              ),
+              h('span', { class: 'cm-radio', 'aria-hidden': 'true' }),
+            );
+          }),
       );
     draw();
     const strength = h('input', {
@@ -373,7 +377,8 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
       step: 5,
       value: String(readStrength()),
       oninput: () => {
-        map.setStrength(Number(strength.value) / 100);
+        chosenStrength = Number(strength.value);
+        applyStrength();
         try {
           localStorage.setItem(STRENGTH_KEY, strength.value);
         } catch {
@@ -392,7 +397,11 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
           closeButton('Close', closePopover),
         ),
         list,
-        h('label', { for: 'cm-strength', class: 'cm-section' }, 'Church color strength'),
+        h(
+          'label',
+          { for: 'cm-strength', class: 'cm-section' },
+          'Church color strength',
+        ),
         strength,
         h('div', { class: 'cm-legend-slot' }, isPhone() && legendContent()),
         h(
@@ -537,7 +546,17 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
     tiltToggle,
     hold('zoomIn', 'plus', 'Zoom in'),
   );
+  /** The colors fade near the ground, so streets and roofs show. */
+  let faded = 0;
+  function applyStrength() {
+    const near = Math.min(1, Math.max(0, (view.height() - 4e3) / 7e4));
+    const next = Math.round(readStrength() * (0.4 + 0.6 * near)) / 100;
+    if (next === faded) return;
+    faded = next;
+    map.setStrength(next);
+  }
   const offMove = view.onMove(() => {
+    applyStrength();
     compass.firstChild.style.transform = `rotate(${-view.heading()}deg)`;
     clearTimeout(tiltToggle.timer);
     tiltToggle.timer = setTimeout(() => {
@@ -563,7 +582,8 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
   function onKeyDown(event) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const target = event.target;
-    if (target?.closest?.('input, textarea, select, #right-context-rail')) return;
+    if (target?.closest?.('input, textarea, select, #right-context-rail'))
+      return;
     if (event.key === 'Escape' && (popover || drawing || tour)) {
       event.stopImmediatePropagation();
       if (popover) closePopover();
@@ -608,8 +628,7 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
 
   /** The pixels the panels cover, so a place lands where it can be seen. */
   function clearSides() {
-    if (isPhone())
-      return { top: 120, bottom: Math.round(innerHeight * 0.46) };
+    if (isPhone()) return { top: 120, bottom: Math.round(innerHeight * 0.46) };
     return { left: 390, right: admin ? 410 : 0, top: 80, bottom: 130 };
   }
 
@@ -626,11 +645,10 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
     if (drawMarks.now === `${areas.ids[index]}:${state.km}`) return;
     drawMarks.now = `${areas.ids[index]}:${state.km}`;
     map.mark('distance', ring);
-    pins.set(
-      'distance',
-      h('span', { class: 'cm-tag' }, `${state.km} km`),
-      { lon: ring[0][0], lat: ring[0][1] },
-    );
+    pins.set('distance', h('span', { class: 'cm-tag' }, `${state.km} km`), {
+      lon: ring[0][0],
+      lat: ring[0][1],
+    });
   }
   function clearMarks() {
     drawMarks.now = null;
@@ -952,7 +970,7 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
   // --- start -------------------------------------------------------------
   document.body.append(top, panel, legend, pad);
   drawLegend();
-  map.setStrength(readStrength() / 100);
+  applyStrength();
   map.colorBy = state.by;
   map.takeClicks(({ index }) => {
     if (index >= 0) open(`a${map.areas().ids[index]}`, { fly: false });
@@ -1016,4 +1034,3 @@ function stackName(stack) {
     }[stack.id] ?? stack.label
   );
 }
-

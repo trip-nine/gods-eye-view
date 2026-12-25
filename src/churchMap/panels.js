@@ -136,7 +136,11 @@ export function regionPanel({ place, total, inside, open, close, tour }) {
             ),
           `Show all ${number(gaps.length)}`,
         )
-      : h('p', { class: 'cm-muted' }, `Every ${one} here has reached the goal.`),
+      : h(
+          'p',
+          { class: 'cm-muted' },
+          `Every ${one} here has reached the goal.`,
+        ),
     gaps.length > 1 &&
       button(
         { class: 'cm-btn cm-btn--line cm-wide', onclick: tour },
@@ -163,7 +167,12 @@ export function areaPanel({
   const around = near?.rows.filter((row) => row.key !== place.key) ?? [];
   const distances = h(
     'div',
-    { class: 'cm-choices', role: 'group', 'aria-label': 'Distance', hidden: true },
+    {
+      class: 'cm-choices',
+      role: 'group',
+      'aria-label': 'Distance',
+      hidden: true,
+    },
     DISTANCES_KM.map((value) =>
       button(
         {
@@ -256,9 +265,15 @@ export function areaPanel({
     h(
       'div',
       { class: 'cm-actions' },
-      button({ class: 'cm-btn cm-btn--main', onclick: share }, 'Share this area'),
+      button(
+        { class: 'cm-btn cm-btn--main', onclick: share },
+        'Share this area',
+      ),
       admin
-        ? button({ class: 'cm-btn cm-btn--line', onclick: admin }, 'Add churches')
+        ? button(
+            { class: 'cm-btn cm-btn--line', onclick: admin },
+            'Add churches',
+          )
         : button(
             { class: 'cm-btn cm-btn--line', onclick: report },
             'Report a church',
@@ -362,7 +377,15 @@ export function reportPanel({ place, send, back }) {
 }
 
 /** Drawing on the map, then what is inside the shape. */
-export function drawPanel({ points, result, finish, undo, again, close, open }) {
+export function drawPanel({
+  points,
+  result,
+  finish,
+  undo,
+  again,
+  close,
+  open,
+}) {
   const head = (title) =>
     h(
       'header',

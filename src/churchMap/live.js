@@ -1,6 +1,5 @@
 /** The live layers a church map can use, in plain words, and their switches. */
 import { button, closeButton, h, number } from './dom.js';
-import { KEY_SETUP_KEYS } from '../keySetupCore.mjs';
 import { offersLayer } from '../hostedLayers.js';
 
 /** Layer id, name and what it shows. Planes, ships and satellites are left out. */
@@ -11,7 +10,11 @@ export const LIVE_GROUPS = [
       ['local-firms', 'Active fires', 'Heat spotted by NASA satellites'],
       ['fire-perimeters', 'Wildfire outlines', 'United States and Canada'],
       ['earthquakes', 'Earthquakes', 'The last 24 hours, worldwide'],
-      ['weather-cyclones', 'Hurricanes and cyclones', 'Position and forecast path'],
+      [
+        'weather-cyclones',
+        'Hurricanes and cyclones',
+        'Position and forecast path',
+      ],
       ['weather-lightning', 'Lightning', 'Where storms are striking'],
       ['weather-radar', 'Rain radar', 'Rain and snow right now'],
     ],
@@ -21,7 +24,11 @@ export const LIVE_GROUPS = [
     layers: [
       ['news', 'News and conflict', 'Reports placed where they happened'],
       ['military-installations', 'Military bases', 'Zoom in to load an area'],
-      ['gnss-integrity', 'GPS jamming', 'Where navigation signals are disturbed'],
+      [
+        'gnss-integrity',
+        'GPS trouble',
+        'Planes nearby losing GPS, often from jamming',
+      ],
       ['drone-airspace', 'Restricted airspace', 'No-fly and restricted zones'],
     ],
   },
@@ -37,9 +44,7 @@ export const LIVE_GROUPS = [
     layers: [
       ['weather-satellite', 'Clouds', 'Seen from satellites'],
       ['wind', 'Wind', 'Speed and direction'],
-      ['air-quality', 'Air quality', 'Measured and modeled'],
-      ['recent-imagery', 'Recent satellite photos', 'Before and after pictures'],
-      ['radio', 'Local radio', 'Stations around the world'],
+      ['air-quality', 'Air quality', 'Smoke and other pollution'],
       ['local-dams', 'Dams', ''],
       ['local-datacenters', 'Data centers', ''],
       ['telegeography-submarine-cables', 'Undersea cables', ''],
@@ -47,21 +52,36 @@ export const LIVE_GROUPS = [
   },
 ];
 
-const keyName = (id) =>
-  KEY_SETUP_KEYS.find((key) => key.id === id)?.envVars[0] ?? id;
+/** Layers that cover the map, where a count of marks says nothing. */
+const COVERS = new Set([
+  'weather-lightning',
+  'weather-radar',
+  'weather-satellite',
+  'wind',
+  'gnss-integrity',
+  'street-level',
+]);
+
+const KEY_NAMES = {
+  firms: 'free NASA FIRMS key',
+  openaq: 'free OpenAQ key',
+  mapillary: 'free Mapillary key',
+};
 
 /** What a switched-on layer has to say, or ''. */
 export function layerNote(row) {
   const stats = row?.stats ?? {};
   if (stats.keyRequired) {
     const ids = [row.requiresKeyId].flat().filter(Boolean);
-    return `Needs a ${ids.map((id) => keyName(id)).join(' or ')} key`;
+    return `Needs a ${ids.map((id) => KEY_NAMES[id] ?? `${id} key`).join(' or ')}`;
   }
   if (!row?.enabled && !stats.loading) return '';
   if (stats.loading) return 'Loading…';
   const error = stats.error ?? stats.managerRefreshError;
   if (error) return 'Not answering right now';
-  return stats.count > 0 ? `${number(stats.count)} on the map` : 'On';
+  return stats.count > 0 && !COVERS.has(row.id)
+    ? `${number(stats.count)} on the map`
+    : 'On';
 }
 
 export function livePanel({ manager, close }) {

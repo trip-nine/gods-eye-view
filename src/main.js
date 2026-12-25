@@ -13,7 +13,11 @@ const signIn = /(^#|&)(access_token|error_description)=/.test(location.hash)
 const sharedView = Boolean(location.hash) && !signIn;
 // The church map is this site's front page; a shared view opens as shared.
 if (!sharedView)
-  history.replaceState(null, '', location.pathname + location.search + OPENING_VIEW);
+  history.replaceState(
+    null,
+    '',
+    location.pathname + location.search + OPENING_VIEW,
+  );
 
 document.documentElement.classList.toggle('hosted', HOSTED);
 document.documentElement.classList.toggle('church-map', CHURCH_MAP);

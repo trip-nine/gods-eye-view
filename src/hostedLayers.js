@@ -33,8 +33,6 @@ const HOSTED_LAYERS = new Set([
   // Cameras and photos
   'cctv',
   'street-level',
-  'recent-imagery',
-  'radio',
   // Files that need no server
   'telegeography-submarine-cables',
   'local-dams',

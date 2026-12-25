@@ -4,7 +4,26 @@
   "buildCommand": "npm run build:hosted",
   "installCommand": "PUPPETEER_SKIP_DOWNLOAD=1 npm ci",
   "outputDirectory": "dist",
-  "trailingSlash": true,
+  "functions": {
+    "api/live.js": {
+      "maxDuration": 120,
+      "memory": 1024,
+      "includeFiles": "{config,node_modules/@meri-imperiumi/eccodes-wasm/build}/**"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/church-admin",
+      "destination": "/?admin=1",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:feed*",
+      "destination": "/api/live"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

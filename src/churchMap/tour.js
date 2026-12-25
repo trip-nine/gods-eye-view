@@ -13,7 +13,10 @@ export function startTour({ name, rows, visit, done }) {
   const step = h('p', { class: 'cm-muted' });
   const title = h('h2', {});
   const text = h('p', {});
-  const play = button({ class: 'cm-round', onclick: () => setPlaying(!playing) });
+  const play = button({
+    class: 'cm-round',
+    onclick: () => setPlaying(!playing),
+  });
   const card = h(
     'section',
     { id: 'cm-tour', class: 'cm-card', 'aria-label': 'Tour' },
@@ -28,7 +31,11 @@ export function startTour({ name, rows, visit, done }) {
       'div',
       { class: 'cm-tour__buttons' },
       button(
-        { class: 'cm-round', 'aria-label': 'Previous', onclick: () => go(at - 1) },
+        {
+          class: 'cm-round',
+          'aria-label': 'Previous',
+          onclick: () => go(at - 1),
+        },
         icon('left'),
       ),
       play,

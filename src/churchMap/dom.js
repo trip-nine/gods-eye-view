@@ -60,7 +60,8 @@ export const number = (value) => Math.round(value).toLocaleString('en-US');
 export function people(value) {
   if (value >= 1e9) return `${(value / 1e9).toFixed(1)} billion`;
   if (value >= 1e8) return `${Math.round(value / 1e6)} million`;
-  if (value >= 1e6) return `${(value / 1e6).toFixed(1).replace('.0', '')} million`;
+  if (value >= 1e6)
+    return `${(value / 1e6).toFixed(1).replace('.0', '')} million`;
   if (value >= 1e5) return number(Math.round(value / 1e3) * 1e3);
   return number(value);
 }

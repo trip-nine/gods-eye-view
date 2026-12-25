@@ -107,6 +107,8 @@ export function createGnssIntegrityLayer({
   worldNow = now,
   monotonicNow = () => performance.now(),
   windowMs: requestedWindowMs,
+  // The levels drawn; a map of its own colors leaves out the undisturbed.
+  levels = ['low', 'medium', 'high'],
 } = {}) {
   if (typeof source?.getSnapshot !== 'function')
     throw new TypeError('GNSS integrity layer requires a snapshot source');
@@ -212,19 +214,24 @@ export function createGnssIntegrityLayer({
     if (signature === _signature) return;
     _signature = signature;
     _fills.set(
-      _cells.map((cell) => {
-        const ring = gnssCellRing(cell);
-        const positions = [];
-        for (let i = 0; i < ring.length; i += 2)
-          positions.push({ lon: ring[i], lat: ring[i + 1] });
-        return {
-          id: `${layer.id}:${cell.id}`,
-          // H3 edges are great-circle arcs, as a polygon's edges are drawn.
-          geometry: { kind: 'polygon', rings: [positions] },
-          fill: hexColor(GNSS_LEVEL_COLORS[cell.level], FILL_ALPHA[cell.level]),
-          height: 'clampGround',
-        };
-      }),
+      _cells
+        .filter((cell) => levels.includes(cell.level))
+        .map((cell) => {
+          const ring = gnssCellRing(cell);
+          const positions = [];
+          for (let i = 0; i < ring.length; i += 2)
+            positions.push({ lon: ring[i], lat: ring[i + 1] });
+          return {
+            id: `${layer.id}:${cell.id}`,
+            // H3 edges are great-circle arcs, as a polygon's edges are drawn.
+            geometry: { kind: 'polygon', rings: [positions] },
+            fill: hexColor(
+              GNSS_LEVEL_COLORS[cell.level],
+              FILL_ALPHA[cell.level],
+            ),
+            height: 'clampGround',
+          };
+        }),
     );
   }
 
