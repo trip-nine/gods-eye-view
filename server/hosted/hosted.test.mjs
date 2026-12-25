@@ -5,8 +5,10 @@ import { askedUrl } from './askedUrl.js';
 import {
   createHostedHandler,
   createRouter,
+  mountPlugins,
   plainRequest,
   sharedSeconds,
+  withForecastFirst,
 } from './handler.js';
 
 async function ask(handler, path, headers = {}) {
@@ -109,6 +111,32 @@ test('the rewrite’s own parameter never reaches a feed', () => {
     '/api/cctv/sources?a=1',
   );
   assert.equal(askedUrl('/api/live?feed=cctv/sources'), '/api/cctv/sources');
-  assert.equal(askedUrl('/api/live?feed=news&feed=hotspots&x=%2F'), '/api/news/hotspots?x=%2F');
+  assert.equal(
+    askedUrl('/api/live?feed=news&feed=hotspots&x=%2F'),
+    '/api/news/hotspots?x=%2F',
+  );
   assert.equal(askedUrl('/api/firms'), '/api/firms');
+});
+
+test('a wind grid is answered by a server that never gave its manifest', async () => {
+  const asked = [];
+  let loaded = false;
+  const plugin = {
+    configureServer(server) {
+      server.middlewares.use('/api/wind', async (req, res) => {
+        asked.push(req.url);
+        if (req.url.startsWith('/manifest')) loaded = true;
+        res.writeHead(loaded ? 200 : 404);
+        res.end('grid');
+      });
+    },
+  };
+  const router = mountPlugins([withForecastFirst(plugin)]);
+  let status;
+  await router.handle(
+    { method: 'GET', url: '/api/wind/grid/a.bin?model=gfs' },
+    { writeHead: (code) => (status = code), end() {} },
+  );
+  assert.equal(status, 200);
+  assert.deepEqual(asked, ['/manifest?model=gfs', '/grid/a.bin?model=gfs']);
 });

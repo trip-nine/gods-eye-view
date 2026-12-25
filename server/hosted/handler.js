@@ -25,6 +25,8 @@ export const SHARED_SECONDS = Object.freeze([
   ['/api/cyclones', 900],
   ['/api/weather/manifest', 120],
   ['/api/weather/', 3600],
+  // Short, so it never names a forecast grid the servers have let go.
+  ['/api/wind/manifest', 300],
   ['/api/wind', 1800],
   ['/api/news', 300],
   ['/api/gnss-integrity', 600],
@@ -150,6 +152,30 @@ function useWritableFolder() {
   }
 }
 
+/**
+ * The wind feed keeps its grid in memory, named by its manifest. Here the two
+ * requests can reach different servers, so load the forecast before the grid.
+ */
+export function withForecastFirst(plugin) {
+  return {
+    ...plugin,
+    configureServer(server) {
+      const middlewares = {
+        use: (route, handle) =>
+          server.middlewares.use(route, async (req, res, next) => {
+            if (req.url.startsWith('/grid/')) {
+              const query = new URL(req.url, 'http://localhost').search;
+              const quiet = { setHeader() {}, writeHead() {}, end() {} };
+              await handle({ method: 'GET', url: `/manifest${query}` }, quiet);
+            }
+            return handle(req, res, next);
+          }),
+      };
+      return plugin.configureServer({ ...server, middlewares });
+    },
+  };
+}
+
 async function feeds() {
   // Read after the folder is set: some caches fix their path on import.
   useWritableFolder();
@@ -199,7 +225,7 @@ async function feeds() {
     firePerimetersProxy(),
     cycloneProxy(),
     weatherProxy(),
-    windProxy(),
+    withForecastFirst(windProxy()),
     openAqProxy(),
     airQualityFieldProxy(),
     airQualityModelProxy(),
