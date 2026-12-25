@@ -1,5 +1,5 @@
 /**
- * The admin page's sign-in and records, over Supabase's HTTP API. The database
+ * The admins' sign-in and records, over Supabase's HTTP API. The database
  * decides who may read or write (row-level security); this only carries the
  * signed-in person's token.
  */
@@ -111,6 +111,18 @@ export function createSession({
         '/rest/v1/churches?select=id,area_id,count,name,note,created_at&source=eq.admin&removed_at=is.null&order=created_at.desc&limit=20',
         { token: await token() },
       ),
+    reports: async () =>
+      call(
+        '/rest/v1/church_reports?select=id,area_id,count,name,note,created_at&status=eq.new&order=created_at.desc&limit=30',
+        { token: await token() },
+      ),
+    decideReport: async (id, status) =>
+      call(`/rest/v1/church_reports?id=eq.${Number(id)}`, {
+        method: 'PATCH',
+        body: { status, reviewed_at: new Date(now()).toISOString() },
+        headers: { Prefer: 'return=minimal' },
+        token: await token(),
+      }),
     add: async (record) =>
       call('/rest/v1/churches', {
         method: 'POST',
@@ -137,4 +149,29 @@ export function parseCoordinates(text) {
   const lat = Number(match[1]);
   const lng = Number(match[2]);
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+}
+
+/** Send a visitor's report. It waits for an admin and changes no count. */
+export async function sendReport(
+  { url, publishableKey },
+  { areaId, count, name, note },
+  fetchImpl = (...args) => globalThis.fetch(...args),
+) {
+  const response = await fetchImpl(`${url}/rest/v1/rpc/report_church`, {
+    method: 'POST',
+    headers: { apikey: publishableKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      p_area_id: areaId,
+      p_count: count,
+      p_name: name,
+      p_note: note,
+    }),
+  });
+  if (response.ok) return;
+  const answer = await response.json().catch(() => null);
+  throw new Error(
+    /too many reports/i.test(answer?.message)
+      ? answer.message
+      : 'The report could not be sent. Try again in a minute.',
+  );
 }

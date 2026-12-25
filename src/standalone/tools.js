@@ -2,7 +2,7 @@ import { createAssetDirectorySource } from '../director/packs/source.js';
 import { createApplicationTools } from '../app/tools.js';
 import { startStandaloneChrome } from './startupChrome.js';
 import { loadToolCatalog, loadWorkflowCatalog } from './toolCatalog.js';
-import { HOSTED } from '../hostedLayers.js';
+import { CHURCH_MAP, HOSTED } from '../hostedLayers.js';
 
 export function createStandaloneTools(options) {
   return createApplicationTools({
@@ -19,7 +19,7 @@ export function createStandaloneTools(options) {
       },
     },
     workflowCatalog: loadWorkflowCatalog,
-    ...(HOSTED && { smartLayers: false }),
+    ...((HOSTED || CHURCH_MAP) && { smartLayers: false }),
     ...options,
     voice: {
       supportedProviders: ['openai', 'gemini'],

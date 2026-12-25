@@ -83,6 +83,7 @@ export function createChurchAreas(table, bytes) {
   };
 
   return {
+    table,
     count,
     ids,
     shapes,

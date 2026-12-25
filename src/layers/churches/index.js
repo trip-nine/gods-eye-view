@@ -1,7 +1,8 @@
 import { formatNumber, msg, t, tn } from '../../i18n/index.js';
 import { toLonLatH } from '../../geo/ellipsoid.js';
 import { inputFor } from '../../input/dispatcher.js';
-import { PROGRESS_BANDS } from './areas.js';
+import { COLOR_MODES, colorMode } from './colors.js';
+import { createRegions } from './regions.js';
 import { createChurchesRendering } from './rendering.js';
 export * from './areas.js';
 export { createChurchesSource } from './source.js';
@@ -34,6 +35,14 @@ export function createChurchesLayer({
   let error = null;
   let offClick = null;
   let selected = -1;
+  let regions = null;
+  let mode = 'progress';
+  const listeners = new Set();
+  /** Takes a click on the map in place of the area's own panel. */
+  let onPlace = null;
+  const tell = () => {
+    for (const listener of [...listeners]) listener();
+  };
 
   function show(i) {
     selected = i;
@@ -41,6 +50,7 @@ export function createChurchesLayer({
     publish();
   }
   function publish() {
+    if (onPlace) return;
     if (selected < 0) return showProgress(null);
     showProgress({
       areaId: areas.ids[selected],
@@ -56,9 +66,10 @@ export function createChurchesLayer({
     // An aircraft, camera or marker drawn over the area takes the click.
     if (!click.surface) return;
     const place = click.ground();
-    if (!place) return show(-1);
+    if (!place) return onPlace ? undefined : show(-1);
     const { lon, lat } = toLonLatH(place);
-    show(areas.at(lon, lat));
+    if (onPlace) onPlace({ lon, lat, index: areas.at(lon, lat) });
+    else show(areas.at(lon, lat));
   }
 
   const layer = {
@@ -103,9 +114,11 @@ export function createChurchesLayer({
         if (mine.signal.aborted || !enabled) return false;
         const first = !areas;
         areas = next.areas;
+        if (first) regions = createRegions(areas);
         if (next.changed || first) {
-          rendering.paint(areas);
+          rendering.paint(areas, mode);
           publish();
+          tell();
         }
         lastUpdate = Date.now();
         error = next.live ? null : msg('Newest additions unavailable');
@@ -124,16 +137,53 @@ export function createChurchesLayer({
     destroy() {
       layer.disable();
       rendering.destroy();
-      viewer = panel = areas = null;
+      viewer = panel = areas = regions = null;
+      listeners.clear();
+    },
+
+    /**
+     * What a map built around this layer uses in place of its own panel:
+     * the areas and regions, the colors, and the marks on the ground.
+     */
+    map: {
+      areas: () => areas,
+      regions: () => regions,
+      /** Hear the areas arrive and their counts change. */
+      onChange(listener) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      /** Take the clicks on the map; null gives them back. */
+      takeClicks(listener) {
+        onPlace = listener;
+      },
+      /** Outline an area by index, or none with -1. */
+      outline(i) {
+        selected = i;
+        rendering.select(i < 0 || !areas ? null : areas.shapes[i]);
+      },
+      mark: (name, ring, options) => rendering.mark(name, ring, options),
+      setStrength: (next) => rendering.setStrength(next),
+      get colorBy() {
+        return mode;
+      },
+      set colorBy(next) {
+        if (colorMode(next) === mode) return;
+        mode = colorMode(next);
+        if (areas) rendering.paint(areas, mode);
+        panel?.invalidate();
+        tell();
+      },
     },
 
     getRowControls() {
-      const counts = PROGRESS_BANDS.map(() => 0);
+      const { bands, bandAt } = COLOR_MODES[mode];
+      const counts = bands.map(() => 0);
       if (areas)
-        for (let i = 0; i < areas.count; i++) counts[areas.bandAt(i)]++;
+        for (let i = 0; i < areas.count; i++) counts[bandAt(areas, i)]++;
       return {
         chips: [],
-        legend: PROGRESS_BANDS.map((band, i) => ({
+        legend: bands.map((band, i) => ({
           label: t(band.label),
           count: counts[i],
           color: band.color,

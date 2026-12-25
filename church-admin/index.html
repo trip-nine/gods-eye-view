@@ -5,66 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Church map admin</title>
-    <link rel="stylesheet" href="../src/churchAdmin/admin.css" />
+    <script type="module" src="../src/churchAdmin/redirect.js"></script>
   </head>
   <body>
-    <header>
-      <h1>Church map admin</h1>
-      <a href="/#l=ch">Open the map</a>
-      <button id="sign-out" type="button" class="quiet" hidden>Sign out</button>
-    </header>
-    <main>
-      <p id="notice" role="status" hidden></p>
-
-      <form id="sign-in" hidden>
-        <h2>Sign in</h2>
-        <p>
-          We’ll email you a sign-in link. Only approved admins can add data.
-        </p>
-        <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="email" required />
-        <button type="submit">Email me a link</button>
-      </form>
-
-      <form id="add" hidden>
-        <h2>Quick add</h2>
-        <label for="place">Area, or latitude and longitude</label>
-        <input
-          id="place"
-          autocomplete="off"
-          placeholder="Balleza, Chihuahua  or  26.73, -106.62"
-        />
-        <ul id="matches" aria-label="Matching areas"></ul>
-        <section id="area" hidden>
-          <h3 id="area-name"></h3>
-          <p id="area-progress"></p>
-          <div class="bar"><span id="area-bar"></span></div>
-        </section>
-        <fieldset id="fields" disabled>
-          <div class="row">
-            <div>
-              <label for="count">Churches to add</label>
-              <input id="count" type="number" value="1" step="1" required />
-              <p class="hint">Use a minus number to correct an overcount.</p>
-            </div>
-            <div>
-              <label for="name">Name <span class="hint">optional</span></label>
-              <input id="name" maxlength="300" />
-            </div>
-          </div>
-          <label for="note"
-            >Source or note <span class="hint">optional</span></label
-          >
-          <input id="note" maxlength="1000" />
-          <button type="submit">Add to map</button>
-        </fieldset>
-      </form>
-
-      <section id="recent" hidden>
-        <h2>Recent additions</h2>
-        <ul id="recent-list"></ul>
-      </section>
-    </main>
-    <script type="module" src="../src/churchAdmin/main.js"></script>
+    <p><a href="/?admin=1">Open the church map admin</a></p>
   </body>
 </html>

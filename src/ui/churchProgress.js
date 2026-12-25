@@ -59,7 +59,7 @@ export function showChurchProgress(area) {
   const [here] = area.levels;
   const gap = here.needed - here.churches;
   const admin = make('a', 'church-progress__add', t('Add churches here'));
-  admin.href = `/church-admin/?area=${area.areaId}`;
+  admin.href = `/?admin=1&at=a${area.areaId}`;
   panel.append(
     close,
     make('h2', '', area.name),

@@ -3,8 +3,10 @@
 //   node scripts/churches/build-areas.mjs <dir>
 //
 // <dir> holds the inputs: grid.json (the live map's grid_data answer),
-// hier.json (Location Grid name/hierarchy per id) and 1..45.geojson (the
-// Location Grid "saturation" shapes). Output, in public/church-map/:
+// hier.json (Location Grid name/hierarchy per id), 1..45.geojson (the
+// Location Grid "saturation" shapes) and counts.json (churches per area id,
+// from the cleaned sheets). A country in OLDER_COUNTS has no cleaned sheet, so
+// it keeps the counts of the live map. Output, in public/church-map/:
 //
 //   areas.json  names, hierarchy, population and reported churches per area
 //   shapes.bin  every area's polygons, in areas.json order, as zigzag-varint
@@ -32,6 +34,12 @@ for (let i = 1; i <= 45; i++)
           : f.geometry.coordinates,
       );
 
+const counts = read('counts.json');
+/** Countries with no sheet to clean yet, by ISO code. */
+const OLDER_COUNTS = new Set(
+  'ES UA RO SE MY SK RS CH NP SI MN AE KW LA OM XK PN'.split(' '),
+);
+
 const ids = Object.keys(grid).sort((a, b) => a - b);
 const countries = [];
 const states = [];
@@ -58,7 +66,11 @@ for (const id of ids) {
   table.names.push(h.n);
   table.state.push(stateAt.get(stateId));
   table.population.push(number(grid[id].population));
-  table.reported.push(number(grid[id].reported));
+  table.reported.push(
+    OLDER_COUNTS.has(h.c) || h.n0 === 'Kosovo'
+      ? number(grid[id].reported)
+      : (counts[id] ?? 0),
+  );
   polygons.push(shapes.get(id) ?? []);
 }
 const out = path.resolve('public/church-map');
@@ -67,6 +79,9 @@ const areas = JSON.stringify({
   version: 1,
   peoplePerChurch: 1000,
   snapshot: process.argv[3] || new Date().toISOString().slice(0, 10),
+  olderCounts: countries.flatMap((c, i) =>
+    OLDER_COUNTS.has(c[2]) || c[1] === 'Kosovo' ? [i] : [],
+  ),
   countries,
   states,
   ...table,

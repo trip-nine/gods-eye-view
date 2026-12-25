@@ -1,7 +1,7 @@
 import { createApplicationControls } from '../app/controls.js';
 import { applicationServices } from '../services/application.js';
 import { getStandaloneCatalog } from './catalog.js';
-import { HOSTED } from '../hostedLayers.js';
+import { CHURCH_MAP, HOSTED } from '../hostedLayers.js';
 import { homeCountryView } from '../homeCountry.js';
 export function createStandaloneControls(options) {
   return createApplicationControls({
@@ -9,8 +9,8 @@ export function createStandaloneControls(options) {
     // The planet over the visitor's country; the title's logo goes back here.
     startView: homeCountryView(),
     spotWeatherService: applicationServices.weather,
-    // Its suggestions are live feeds, which the hosted site has none of.
-    ...(HOSTED && { smartLayers: false }),
+    // The church map's own panel chooses its live layers.
+    ...((HOSTED || CHURCH_MAP) && { smartLayers: false }),
     ...options,
   });
 }
