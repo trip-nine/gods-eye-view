@@ -639,7 +639,8 @@ export const DATA_CREDITS = [
     key: 'churches',
     html:
       'Churches: <a href="https://zume.training/" target="_blank" rel="noopener">Zúme</a> · <a href="https://finishingthetask.com/" target="_blank" rel="noopener">Finishing the Task</a> · ' +
-      'Areas and population: <a href="https://github.com/DiscipleTools/location-grid-project" target="_blank" rel="noopener">Location Grid</a>',
+      'Areas: <a href="https://github.com/DiscipleTools/location-grid-project" target="_blank" rel="noopener">Location Grid</a> · ' +
+      'Population: <a href="https://www.worldpop.org/" target="_blank" rel="noopener">WorldPop</a> (CC BY 4.0), <a href="https://population.un.org/wpp/" target="_blank" rel="noopener">UN World Population Prospects 2024</a> (CC BY 3.0 IGO)',
   },
   {
     key: 'shipwrecks',

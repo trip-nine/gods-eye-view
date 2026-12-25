@@ -71,6 +71,8 @@ public site its own key, limited to the site's address, with a daily limit.
 ## Refresh the snapshot
 
 `node scripts/churches/build-areas.mjs <input dir>` rebuilds both files; its
-header lists the inputs. Countries with no updated church list keep the older
+header lists the inputs. `scripts/churches/population.py` makes the population
+input: WorldPop's 2026 grid counted inside each area, then set to the United
+Nations total for each country. Countries with no updated church list keep the older
 map's counts and say so in their panel. Rows already counted in a new snapshot
 must be marked `in_snapshot = true`, or they count twice.

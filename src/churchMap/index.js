@@ -303,7 +303,7 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
         h(
           'p',
           { class: 'cm-muted' },
-          'Areas and population come from Zúme’s Location Grid. Churches come from the Finishing the Task country lists, each counted once and placed in the area it stands in.',
+          'Areas come from Zúme’s Location Grid. Population is for 2026: WorldPop’s 1 km grid, set to United Nations country totals. Churches come from the Finishing the Task country lists, each counted once and placed in the area it stands in.',
         ),
         older?.length > 0 &&
           h(

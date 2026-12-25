@@ -6,7 +6,8 @@
 // hier.json (Location Grid name/hierarchy per id), 1..45.geojson (the
 // Location Grid "saturation" shapes) and counts.json (churches per area id,
 // from the cleaned sheets). A country in OLDER_COUNTS has no cleaned sheet, so
-// it keeps the counts of the live map. Output, in public/church-map/:
+// it keeps the counts of the live map. population.json is people per area id,
+// from population.py beside this script. Output, in public/church-map/:
 //
 //   areas.json  names, hierarchy, population and reported churches per area
 //   shapes.bin  every area's polygons, in areas.json order, as zigzag-varint
@@ -35,6 +36,7 @@ for (let i = 1; i <= 45; i++)
       );
 
 const counts = read('counts.json');
+const population = read('population.json');
 /** Countries with no sheet to clean yet, by ISO code. */
 const OLDER_COUNTS = new Set(
   'ES UA RO SE MY SK RS CH NP SI MN AE KW LA OM XK PN'.split(' '),
@@ -65,7 +67,7 @@ for (const id of ids) {
   last = Number(id);
   table.names.push(h.n);
   table.state.push(stateAt.get(stateId));
-  table.population.push(number(grid[id].population));
+  table.population.push(population[id]);
   table.reported.push(
     OLDER_COUNTS.has(h.c) || h.n0 === 'Kosovo'
       ? number(grid[id].reported)
