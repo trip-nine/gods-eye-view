@@ -1,5 +1,6 @@
 /** Page elements held over places on the globe: a distance label, a pin. */
 import { fromDegrees } from '../geo/ellipsoid.js';
+import { heightsOf } from '../queries/heights.js';
 import { findFrame, findQuery } from '../render/rendererOf.js';
 
 export function createPins(viewer) {
@@ -27,11 +28,11 @@ export function createPins(viewer) {
         pins.set(name, pin);
         document.body.append(node);
         // On the ground where its height is known, so a tilt keeps it there.
-        findQuery(viewer)
-          ?.sampleHeight([place_])
-          .then(([ground]) => {
-            if (!ground || pins.get(name) !== pin) return;
-            pin.at = fromDegrees(place_.lon, place_.lat, ground.height);
+        heightsOf(viewer)
+          .batch([place_])
+          .then(([height]) => {
+            if (!Number.isFinite(height) || pins.get(name) !== pin) return;
+            pin.at = fromDegrees(place_.lon, place_.lat, height);
             findFrame(viewer)?.requestRender('church-map-pin');
           })
           .catch(() => {});

@@ -8,28 +8,40 @@ export const LIVE_GROUPS = [
     title: 'Natural disasters',
     layers: [
       ['local-firms', 'Active fires', 'Heat spotted by NASA satellites'],
-      ['fire-perimeters', 'Wildfire outlines', 'United States and Canada'],
+      [
+        'fire-perimeters',
+        'Wildfire outlines',
+        'United States, with how much is contained',
+      ],
       ['earthquakes', 'Earthquakes', 'The last 24 hours, worldwide'],
       [
         'weather-cyclones',
         'Hurricanes and cyclones',
         'Position and forecast path',
       ],
-      ['weather-lightning', 'Lightning', 'Where storms are striking'],
-      ['weather-radar', 'Rain radar', 'Rain and snow right now'],
+      ['weather-lightning', 'Lightning', 'The Americas and the Pacific'],
+      ['weather-radar', 'Rain radar', 'Rain and snow over the United States'],
     ],
   },
   {
     title: 'War and security',
     layers: [
       ['news', 'News and conflict', 'Reports placed where they happened'],
-      ['military-installations', 'Military bases', 'Zoom in to load an area'],
+      [
+        'military-installations',
+        'Military bases',
+        'Zoom in to see them, worldwide',
+      ],
       [
         'gnss-integrity',
         'GPS trouble',
         'Planes nearby losing GPS, often from jamming',
       ],
-      ['drone-airspace', 'Restricted airspace', 'No-fly and restricted zones'],
+      [
+        'drone-airspace',
+        'Restricted airspace',
+        'No-fly and restricted zones, United States',
+      ],
     ],
   },
   {

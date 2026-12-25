@@ -2,20 +2,19 @@
  * The church map's areas: names, population, churches and the progress sums
  * per area, state, country and world. Pure; no DOM, no renderer.
  */
-import { msg } from '../../i18n/index.js';
 import { areaContains, decodeShapes } from './shapes.js';
 
 /** Color bands, by share of the goal: one church for every 1,000 people. */
 export const PROGRESS_BANDS = Object.freeze([
-  { id: 'none', label: msg('None reported'), below: 0, color: '#ffffff' },
-  { id: 'lt10', label: msg('Under 10%'), below: 0.1, color: '#be2828' },
-  { id: 'lt25', label: msg('10–25%'), below: 0.25, color: '#d74632' },
-  { id: 'lt50', label: msg('25–50%'), below: 0.5, color: '#eb823c' },
-  { id: 'lt75', label: msg('50–75%'), below: 0.75, color: '#f5be5a' },
-  { id: 'lt100', label: msg('75–99%'), below: 1, color: '#bec36e' },
+  { id: 'none', label: 'None reported', below: 0, color: '#ffffff' },
+  { id: 'lt10', label: 'Under 10%', below: 0.1, color: '#be2828' },
+  { id: 'lt25', label: '10–25%', below: 0.25, color: '#d74632' },
+  { id: 'lt50', label: '25–50%', below: 0.5, color: '#eb823c' },
+  { id: 'lt75', label: '50–75%', below: 0.75, color: '#f5be5a' },
+  { id: 'lt100', label: '75–99%', below: 1, color: '#bec36e' },
   {
     id: 'reached',
-    label: msg('Goal reached'),
+    label: 'Goal reached',
     below: Infinity,
     color: '#3c9669',
   },

@@ -171,6 +171,7 @@ export function startChurchMap(components, { signIn = '', sharedView }) {
     try {
       const answer = await operations.searchAndFlyTo(viewer, text, {
         resolveOnly: true,
+        placeSearch: components.controls.styleManager.placeSearch,
       });
       if (!answer || answer.cancelled) {
         toast(`Nothing found for “${text}”.`);
